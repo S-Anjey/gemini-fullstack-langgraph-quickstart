@@ -1,39 +1,40 @@
 import argparse
+
 from langchain_core.messages import HumanMessage
+
 from agent.graph import graph
 
 
 def main() -> None:
-    """Run the research agent from the command line."""
-    parser = argparse.ArgumentParser(description="Run the LangGraph research agent")
+    """Run the local-directory research agent from the command line."""
+    parser = argparse.ArgumentParser(
+        description="Run the LangGraph local-directory research agent"
+    )
     parser.add_argument("question", help="Research question")
     parser.add_argument(
-        "--initial-queries",
-        type=int,
-        default=3,
-        help="Number of initial search queries",
-    )
-    parser.add_argument(
-        "--max-loops",
-        type=int,
-        default=2,
-        help="Maximum number of research loops",
+        "--dir",
+        required=True,
+        help="Local directory containing .md (and optionally .txt) files to search",
     )
     parser.add_argument(
         "--reasoning-model",
         default="llama-3.3-70b-versatile",
-        help="Model for the final answer",
+        help="Model used for keyword extraction and final answer",
     )
     args = parser.parse_args()
 
     state = {
         "messages": [HumanMessage(content=args.question)],
-        "initial_search_query_count": args.initial_queries,
-        "max_research_loops": args.max_loops,
-        "reasoning_model": args.reasoning_model,
+        "search_dir": args.dir,
+    }
+    config = {
+        "configurable": {
+            "query_generator_model": args.reasoning_model,
+            "answer_model": args.reasoning_model,
+        }
     }
 
-    result = graph.invoke(state)
+    result = graph.invoke(state, config=config)
     messages = result.get("messages", [])
     if messages:
         print(messages[-1].content)

@@ -1,5 +1,15 @@
 from typing import List
+
 from pydantic import BaseModel, Field
+
+
+class Keywords(BaseModel):
+    """Keywords extracted from the user query for local file search."""
+
+    keywords: List[str] = Field(
+        description="A list of searchable keywords or short phrases from the user's question.",
+        min_length=1,
+    )
 
 
 class SearchQueryList(BaseModel):
